@@ -1,0 +1,10 @@
+CENA 1 — O CHAMADO
+Revisão da animação:
+- Ao iniciar, o cenário e o primeiro diálogo aparecem.
+- Após 1,4 segundo, Ana entra pela esquerda e Gabs pela direita automaticamente.
+- Continuar pode antecipar a entrada.
+- Os 8 quadros oficiais de caminhada de cada personagem são pré-carregados.
+- Movimento lateral por CSS keyframes; troca dos quadros por JavaScript.
+- Gabs é espelhado horizontalmente para caminhar em direção ao centro.
+- Ao final, ambos ficam nos sprites frontais oficiais e mudam de surpresa para determinação.
+- O cenário aprovado permanece byte a byte intacto.

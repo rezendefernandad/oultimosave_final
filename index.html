@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#071d19">
+<title>O Último Save — A Maldição do Aluguel</title>
+<style>
+:root{--gold:#f3bd4e;--gold2:#ffdf86;--ink:#081c18;--panel:#102b25;--cream:#fff0c9;--purple:#7e39b5}
+*{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#06130f;color:var(--cream);font-family:Georgia,serif}
+button{font:inherit;cursor:pointer;color:inherit}
+#app{height:100dvh;width:100vw;display:grid;place-items:center;background:radial-gradient(ellipse at center,#183b30,#06110f 75%)}
+#game{position:relative;width:min(100vw,177.78dvh);height:min(100dvh,56.25vw);aspect-ratio:16/9;overflow:hidden;background:#081c18;border:2px solid #bd872b;box-shadow:0 0 32px #000;isolation:isolate}
+#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,#0005 0%,transparent 30%,#0004 100%);z-index:-1}
+.topbar{position:absolute;top:2.2%;left:2%;right:2%;display:flex;justify-content:space-between;align-items:center;gap:1%;pointer-events:none}
+.brand,.scene-label,.pill{border:2px solid var(--gold);background:#10251feF;box-shadow:0 2px 0 #6f4218;padding:.5em .85em;border-radius:9px;text-shadow:1px 2px #000;font-weight:bold}
+.brand{font-size:clamp(9px,1.35vw,20px);letter-spacing:.04em}.scene-label{font-size:clamp(9px,1.3vw,18px);text-align:center}
+#progress{font-size:clamp(8px,1vw,14px)}
+#content{position:absolute;left:3%;right:3%;bottom:4%;display:grid;grid-template-columns:1fr;gap:1.2%;max-height:44%}
+.dialogue{background:linear-gradient(135deg,#fff0c9,#e9c77e);color:#2a1a0a;border:3px solid #a76a20;outline:2px solid #ffe5a1;border-radius:10px;padding:1.2% 2%;box-shadow:0 5px 0 #482a13;font-size:clamp(10px,1.35vw,19px);line-height:1.25;min-height:3.5em}
+.dialogue strong{color:#542d0c}
+.controls{display:flex;justify-content:flex-end;gap:1%;align-items:center}
+.btn{background:linear-gradient(#7737a0,#3b1b5a);border:2px solid var(--gold);border-radius:9px;padding:.6em 1.15em;font-size:clamp(9px,1.15vw,16px);font-weight:bold;box-shadow:0 3px 0 #28102f}
+.btn.primary{background:linear-gradient(#b77a22,#68400e);color:#fff3d2}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+#challenge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(64%,680px);max-height:72%;overflow:auto;background:#10251ff2;border:3px solid var(--gold);border-radius:14px;padding:2%;box-shadow:0 0 0 100vmax #0008,0 0 30px #e7a83e;display:none}
+#challenge h2{text-align:center;margin:0 0 .5em;font-size:clamp(13px,2vw,25px);color:var(--gold2)}
+#challenge p{text-align:center;font-size:clamp(10px,1.2vw,16px);margin:.4em 0 .8em}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choice{background:#4a2365;border:2px solid #d9a83f;border-radius:9px;padding:.7em .5em;font-size:clamp(10px,1.2vw,17px);font-weight:bold}
+.choice:active,.choice.selected{background:#8c4baf;outline:2px solid #fff0b5}
+#feedback{text-align:center;min-height:1.5em;margin-top:.7em;font-size:clamp(10px,1.1vw,15px);color:#ffe49a}
+.sequence{display:flex;justify-content:center;gap:2%;margin:1em 0}
+.orb{width:clamp(30px,5vw,66px);height:clamp(30px,5vw,66px);border-radius:50%;border:3px solid #f6d88b;box-shadow:0 0 14px currentColor}
+.orb.blue{background:#168bff;color:#168bff}.orb.gold{background:#e8aa21;color:#e8aa21}.orb.green{background:#20b65b;color:#20b65b}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.memory-grid button{height:clamp(48px,8vw,90px);border:3px solid #f7d37b;border-radius:12px}
+.memory-grid .blue{background:#168bff}.memory-grid .gold{background:#e8aa21}.memory-grid .green{background:#20b65b}
+#inventory{position:absolute;top:13%;right:2%;display:flex;gap:5px;z-index:2}
+.seal{font-size:clamp(8px,1vw,13px);background:#152a24e8;border:1px solid var(--gold);border-radius:8px;padding:.45em .6em;opacity:.4}
+.seal.on{opacity:1;box-shadow:0 0 12px #ffc95d}
+#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#061a18a8,#061a18d9);padding:4%}
+.start-card{max-width:72%;text-align:center;background:#10251fee;border:3px solid var(--gold);border-radius:16px;padding:3%;box-shadow:0 0 35px #000}
+.start-card h1{font-size:clamp(18px,3vw,42px);margin:.1em;color:#ffdc83;text-shadow:2px 3px #421e0b}
+.start-card p{font-size:clamp(10px,1.3vw,18px);line-height:1.4}
+#rotate{display:none;position:fixed;inset:0;background:#071b16;color:#fff1c9;z-index:10;place-items:center;text-align:center;padding:2em}
+#final-card{display:none;position:absolute;inset:0;background:#06130feF;z-index:5;align-items:center;justify-content:center;text-align:center;padding:4%}
+.final-inner{border:3px solid var(--gold);border-radius:18px;background:linear-gradient(135deg,#17352a,#29143e);padding:3%;max-width:85%;box-shadow:0 0 30px #d99a34}
+.final-inner h2{font-size:clamp(18px,3vw,42px);color:#ffe08a;margin:.2em}
+.final-inner .amount{font-size:clamp(24px,5vw,64px);color:#ffd15e;font-weight:bold}
+.small{font-size:clamp(8px,1vw,14px);opacity:.9}
+@media (orientation:portrait){#rotate{display:grid}#app{filter:blur(5px);pointer-events:none}}
+@media(max-width:600px) and (orientation:landscape){.dialogue{font-size:10px}.btn{padding:.4em .7em}#challenge{width:78%;padding:2%}.choice{padding:.45em}}
+
+#spriteToggle{pointer-events:auto;cursor:pointer;border:1px solid var(--gold);background:#10251fee;color:#ffe6a0;border-radius:8px;padding:.35em .65em;font-size:clamp(8px,.9vw,13px);font-weight:bold}
+#spriteLayer{position:absolute;inset:0;z-index:1;pointer-events:none;display:none;overflow:hidden}
+#spriteLayer.active{display:block}
+.sprite-actor{position:absolute;bottom:43%;height:24%;width:auto;max-width:16%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #21150d);transform:translateX(-50%);opacity:0}
+.sprite-actor.entering{animation:actorArrive .9s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--delay,0ms)}
+.sprite-actor.idle{opacity:1;animation:actorIdle 2.4s ease-in-out infinite;animation-delay:var(--delay,0ms)}
+@keyframes actorArrive{0%{opacity:0;translate:var(--from,0px) 12px;scale:.94}70%{opacity:1}100%{opacity:1;translate:0 0;scale:1}}
+@keyframes actorIdle{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.sprite-name{opacity:0;animation:nameReveal .35s ease .55s forwards}
+@keyframes nameReveal{to{opacity:1}}
+.sprite-name{position:absolute;bottom:calc(43% - 1.7em);transform:translateX(-50%);font-size:clamp(7px,.8vw,11px);font-weight:bold;color:#ffdf86;text-shadow:1px 2px #170c08;white-space:nowrap}
+#spriteHint{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:#10251fe8;border:1px solid var(--gold);border-radius:7px;padding:.35em .7em;color:#ffdf86;font-size:clamp(7px,.8vw,11px);display:none;white-space:nowrap}
+#spriteLayer.active #spriteHint{display:block}
+#spriteLayer.scene1-mode #spriteHint{display:none}
+.scene1-actor{position:absolute;bottom:37%;height:25%;width:auto;max-width:12%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #21150d);transform:translateX(-50%);transition:left 1.25s cubic-bezier(.2,.75,.25,1),opacity .3s ease;opacity:1}
+.scene1-actor.entering{opacity:.98}
+.scene1-actor.enter-ana{animation:scene1AnaEnter 1.35s cubic-bezier(.2,.75,.25,1) both}
+.scene1-actor.enter-gabs{animation:scene1GabsEnter 1.35s cubic-bezier(.2,.75,.25,1) both}
+@keyframes scene1AnaEnter{from{left:27%}to{left:43%}}
+@keyframes scene1GabsEnter{from{left:73%}to{left:57%}}
+.scene1-expression{position:absolute;bottom:62%;width:4.5%;height:auto;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(1px 2px 2px #170c08);opacity:0;transition:opacity .25s ease}
+.scene1-expression.visible{opacity:1}
+.scene1-name{display:none}
+@media(max-width:600px) and (orientation:landscape){
+ .scene1-actor{height:23%;bottom:38%;max-width:13%}
+ .scene1-expression{width:5.2%}
+ .scene1-name{display:none}
+ .sprite-actor{height:22%;bottom:45%}.sprite-name{bottom:calc(45% - 1.6em)}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+ <main id="game" aria-label="O Último Save">
+  <img id="backdrop" src="./assets/scene1.png" alt="">
+  <div id="shade"></div>
+  <div id="spriteLayer" aria-label="Camada independente dos sprites oficiais">
+    <div id="spriteHint">ANA E GABS • sprites oficiais • cenário original preservado</div>
+    <div id="spriteActors"></div>
+  </div>
+  <div class="topbar"><div class="brand">🎮 O ÚLTIMO SAVE</div><div class="scene-label" id="sceneTitle">CENA 1 — O CHAMADO</div><div style="display:flex;align-items:center;gap:6px"><button id="spriteToggle" type="button" aria-pressed="false">Ver sprites oficiais</button><div class="pill" id="progress">1 / 8</div></div></div>
+  <div id="inventory">
+   <div class="seal" id="seal1">🤝 Parceria</div><div class="seal" id="seal2">🔥 Sintonia</div><div class="seal" id="seal3">💗 Acolhimento</div>
+  </div>
+  <section id="content">
+   <div class="dialogue" id="dialogue"></div>
+   <div class="controls"><button class="btn" id="backBtn" style="display:none">Voltar</button><button class="btn primary" id="nextBtn">Continuar ▶</button></div>
+  </section>
+  <section id="challenge" aria-live="polite"></section>
+  <section id="start">
+   <div class="start-card">
+    <div class="small">UMA AVENTURA DE AMIZADE, AMOR E UM ALUGUEL PARA VENCER</div>
+    <h1>O ÚLTIMO SAVE</h1><h2>A Maldição do Aluguel</h2>
+    <p>Ana e Gabs encontraram uma casa envolta em mistério. Três guardiões, três provas e uma surpresa aguardam no fim da jornada.</p>
+    <button class="btn primary" id="startBtn">INICIAR A AVENTURA ✨</button>
+   </div>
+  </section>
+  <section id="final-card">
+   <div class="final-inner">
+    <div class="small">MISSÃO CONCLUÍDA • TODOS OS SELOS REUNIDOS</div>
+    <h2>VALE 1 MÊS DE SOSSEGO</h2>
+    <div class="amount">R$ 2.000,00</div>
+    <p>Um mês de aluguel por nossa conta!</p>
+    <p>Um lar é construído com parceria, sintonia e acolhimento. Que esse seja o começo de um capítulo lindo na casa de vocês. ❤️</p>
+    <button class="btn primary" onclick="location.reload()">Jogar novamente ↻</button>
+   </div>
+  </section>
+ </main>
+</div>
+<div id="rotate">📱<br><br>Vire o celular para jogar na horizontal.<br><span class="small">O Último Save foi pensado em formato paisagem.</span></div>
+<script>
+const scenes=[
+ {title:"CENA 1 — O CHAMADO",img:"scene1.png",lines:["Na pacata Vila do Último Save, uma antiga casa guarda um mistério...","Ana e Gabs encontram a casa amaldiçoada. Correntes roxas brilham nas portas e uma pergunta paira no ar: quem conseguirá quebrar essa maldição?"]},
+ {title:"CENA 2 — O PERGAMINHO",img:"scene2.png",lines:["Entre as páginas de um antigo livro, Ana encontra um pergaminho escondido.","Ana: “Gabs! Acho que encontrei uma pista!”","Gabs: “Três símbolos? Espero que pelo menos um deles saiba consertar essa fechadura!”","O pergaminho revela três guardiões: Mente, Corpo e Coração."]},
+ {title:"CENA 3 — A MADRINHE",img:"scene3.png",lines:["Guiados pelos três símbolos, Ana e Gabs chegam a uma clareira misteriosa.","Matheus, o Senhor da Razão, surge entre livros e uma bússola dourada.","Mateus, o Dançarino das Velas, aparece em meio a chamas que dançam.","Fernanda, a Filha Adotiva, chega trazendo o calor de uma xícara de café.","Três guardiões. Três provas. Uma maldição a ser quebrada."]},
+ {title:"CENA 4 — DESAFIO DA MENTE",img:"scene4.png",challenge:"mind",lines:["Matheus: “Uma casa pode ter paredes fortes, móveis caros e riquezas. Mas o que mantém duas pessoas firmes quando as dificuldades aparecem?”"]},
+ {title:"CENA 5 — DESAFIO DO CORPO",img:"scene5.png",challenge:"memory",lines:["Mateus: “Olhem com atenção. As chamas vão mostrar uma sequência. Depois, será a vez de vocês repetirem!”"]},
+ {title:"CENA 6 — DESAFIO DO CORAÇÃO",img:"scene6.png",challenge:"heart",lines:["Fernanda: “Gabs prepara o café, Ana prepara o bolo. Mas o que combina os dois e transforma uma casa em lar?”"]},
+ {title:"CENA 7 — A UNIÃO DOS SELOS",img:"scene7.png",lines:["Matheus: “A parceria deu força à jornada.”","Mateus: “A sintonia manteve vocês no mesmo caminho.”","Fernanda: “E o acolhimento transformou tudo em um verdadeiro lar.”","Os três selos brilham em perfeita harmonia. A chave do lar finalmente se forma! A maldição do aluguel está prestes a terminar."]},
+ {title:"CENA 8 — O FIM DA MALDIÇÃO!",img:"scene8.png",lines:["A chave dourada abre a porta. As correntes roxas se desfazem e a casa se ilumina.","Narrador: “Depois de tantas provas, vocês descobriram que um lar não é feito apenas de paredes. É construído com parceria, sintonia e acolhimento.”","A maldição do aluguel foi quebrada. E agora começa um novo capítulo: a construção da casa de vocês!"],final:true}
+];
+
+const spriteRoster={
+  0:["ana","gabs"],1:["ana","gabs"],2:["matheus","mateus","fernanda"],
+  3:["ana","gabs","matheus"],4:["ana","gabs","mateus"],5:["ana","gabs","fernanda"],
+  6:["ana","gabs","matheus","mateus","fernanda"],7:["ana","gabs","matheus","mateus","fernanda"]
+};
+const spriteLabels={ana:"Ana",gabs:"Gabs",matheus:"Matheus",mateus:"Mateus",fernanda:"Fernanda"};
+let spritesVisible=false,walkTimer=null,genericWalkTimer=null,genericCastKey="",scene1ExpressionTimer=null,scene1AutoEntranceTimer=null,scene1Entered=false,scene1ExpressionState="surprised",scene1EntranceRun=0;
+function sceneSpriteCast(){
+  if(sceneIndex===0)return scene1Entered?["ana","gabs"]:[];
+  if(sceneIndex===2){
+    if(lineIndex===1)return ["matheus"];
+    if(lineIndex===2)return ["mateus"];
+    if(lineIndex===3)return ["fernanda"];
+    if(lineIndex>=4)return ["matheus","mateus","fernanda"];
+    return [];
+  }
+  return spriteRoster[sceneIndex]||[];
+}
+function updateSpriteToggle(){
+  const b=$("spriteToggle");if(!b)return;
+  b.setAttribute("aria-pressed",String(spritesVisible));
+  b.textContent=spritesVisible?"Ocultar sprites":"Ver sprites oficiais";
+}
+function stopGenericWalk(){
+  if(genericWalkTimer){clearInterval(genericWalkTimer);genericWalkTimer=null;}
+}
+function renderGenericSpriteLayer(force=false){
+  const layer=$("spriteLayer"),host=$("spriteActors");
+  if(!spritesVisible){stopGenericWalk();genericCastKey="";host.innerHTML="";layer.classList.remove("active");return;}
+  const cast=sceneSpriteCast(),key=sceneIndex+":"+cast.join(",");
+  layer.classList.add("active");
+  if(!force&&key===genericCastKey)return;
+  stopGenericWalk();genericCastKey=key;host.innerHTML="";
+  if(!cast.length)return;
+  const n=cast.length,actors=[];
+  cast.forEach((person,i)=>{
+    const left=n===1?50:(50-((n-1)*14)/2+14*i);
+    const img=document.createElement("img");
+    img.className="sprite-actor entering";img.alt=spriteLabels[person];img.dataset.person=person;
+    img.src=`./assets/${person}_walk_01.png`;img.style.left=left+"%";
+    img.style.height=(n>=5?"23%":n===4?"25%":n===3?"28%":"30%");
+    img.style.setProperty("--delay",(i*130)+"ms");
+    const from=(i%2===0?-1:1)*(n===1?90:48);
+    img.style.setProperty("--from",from+"px");
+    const label=document.createElement("div");label.className="sprite-name";
+    label.textContent=spriteLabels[person];label.style.left=left+"%";label.style.animationDelay=(550+i*130)+"ms";
+    host.appendChild(img);host.appendChild(label);actors.push({person,img});
+  });
+  let frame=1;
+  genericWalkTimer=setInterval(()=>{
+    frame++;
+    if(frame<=8){
+      actors.forEach(a=>{a.img.src=`./assets/${a.person}_walk_${String(frame).padStart(2,"0")}.png`;});
+    }else{
+      stopGenericWalk();
+      actors.forEach(a=>{a.img.src=`./assets/${a.person}_front.png`;a.img.classList.remove("entering");a.img.classList.add("idle");});
+    }
+  },120);
+}
+function renderScene1Idle(){
+  const host=$("spriteActors");host.innerHTML="";
+  const cast=[{person:"ana",left:43,expr:"surprised"},{person:"gabs",left:57,expr:"surprised"}];
+  cast.forEach(item=>{
+    const img=document.createElement("img");
+    img.className="scene1-actor";img.alt=spriteLabels[item.person];
+    img.src=`./assets/${item.person}_front.png`;img.style.left=item.left+"%";
+    host.appendChild(img);
+    const face=document.createElement("img");
+    face.className="scene1-expression visible";
+    face.alt=`Expressão ${scene1ExpressionState} de ${spriteLabels[item.person]}`;
+    face.src=`./assets/${item.person}_expression_${scene1ExpressionState}.png`;
+    face.style.left=item.left+"%";host.appendChild(face);
+    const label=document.createElement("div");label.className="scene1-name";
+    label.textContent=spriteLabels[item.person];label.style.left=item.left+"%";
+    host.appendChild(label);
+  });
+}
+function renderSpriteLayer(){
+  const layer=$("spriteLayer"),host=$("spriteActors");
+  if(sceneIndex===0){
+    stopGenericWalk();genericCastKey="";
+    layer.classList.add("scene1-mode");
+    if(!spritesVisible||!scene1Entered){host.innerHTML="";layer.classList.toggle("active",spritesVisible);return;}
+    layer.classList.add("active");renderScene1Idle();return;
+  }
+  layer.classList.remove("scene1-mode");
+  renderGenericSpriteLayer();
+}
+function stopScene1Walk(){
+  if(walkTimer){clearInterval(walkTimer);walkTimer=null;}
+  if(scene1ExpressionTimer){clearTimeout(scene1ExpressionTimer);scene1ExpressionTimer=null;}
+  if(scene1AutoEntranceTimer){clearTimeout(scene1AutoEntranceTimer);scene1AutoEntranceTimer=null;}
+}
+function beginScene1Entrance(){
+  if(scene1Entered)return;
+  if(scene1AutoEntranceTimer){clearTimeout(scene1AutoEntranceTimer);scene1AutoEntranceTimer=null;}
+  stopScene1Walk();
+  scene1Entered=true;
+  scene1ExpressionState="surprised";
+  spritesVisible=true;
+  updateSpriteToggle();
+  const layer=$("spriteLayer"),host=$("spriteActors");
+  host.innerHTML="";
+  layer.classList.add("active","scene1-mode");
+  const actors=[{person:"ana",from:27,mirror:false},{person:"gabs",from:73,mirror:true}];
+  const run=++scene1EntranceRun,nodes=[],preloaded={};
+  actors.forEach(actor=>{
+    preloaded[actor.person]=[];
+    for(let frame=1;frame<=8;frame++){
+      const image=new Image();
+      image.src=`./assets/${actor.person}_walk_${String(frame).padStart(2,"0")}.png`;
+      preloaded[actor.person].push(image);
+    }
+  });
+  actors.forEach(actor=>{
+    const img=document.createElement("img");
+    img.className=`scene1-actor entering enter-${actor.person}`+(actor.mirror?" mirror":"");
+    img.alt=spriteLabels[actor.person];
+    img.dataset.person=actor.person;
+    img.src=`./assets/${actor.person}_walk_01.png`;
+    img.style.left=actor.from+"%";
+    if(actor.mirror)img.style.transform="translateX(-50%) scaleX(-1)";
+    host.appendChild(img);nodes.push({...actor,img});
+  });
+  let frame=1;
+  walkTimer=setInterval(()=>{
+    if(run!==scene1EntranceRun||sceneIndex!==0){stopScene1Walk();return;}
+    frame++;
+    if(frame<=8){
+      nodes.forEach(n=>{
+        const image=preloaded[n.person][frame-1];
+        n.img.src=(image&&image.complete&&image.naturalWidth>0)?image.src:`./assets/${n.person}_walk_${String(frame).padStart(2,"0")}.png`;
+      });
+    }else{
+      clearInterval(walkTimer);walkTimer=null;
+      scene1ExpressionTimer=setTimeout(()=>{
+        if(run!==scene1EntranceRun||sceneIndex!==0)return;
+        renderScene1Idle();
+        scene1ExpressionTimer=setTimeout(()=>{
+          if(sceneIndex===0&&scene1Entered&&lineIndex<=1)setScene1Expressions("determined");
+        },2200);
+      },180);
+    }
+  },145);
+}
+function setScene1Expressions(state){
+  if(scene1ExpressionTimer){clearTimeout(scene1ExpressionTimer);scene1ExpressionTimer=null;}
+  stopScene1Walk();scene1EntranceRun++;
+  scene1ExpressionState=state;
+  if(sceneIndex===0&&scene1Entered&&spritesVisible)renderScene1Idle();
+}
+function startWalkCycle(){}
+let sceneIndex=0,lineIndex=0,sealState=[false,false,false],memoryInput=[],memoryLocked=false;
+const $=id=>document.getElementById(id);
+function updateInventory(){sealState.forEach((v,i)=>$("seal"+(i+1)).classList.toggle("on",v));}
+function showScene(){
+ stopScene1Walk();stopGenericWalk();genericCastKey="";
+ const s=scenes[sceneIndex];$("backdrop").src="./assets/"+s.img;$("sceneTitle").textContent=s.title;$("progress").textContent=(sceneIndex+1)+" / 8";
+ lineIndex=0;
+ if(sceneIndex===0){scene1Entered=false;scene1ExpressionState="surprised";spritesVisible=true;updateSpriteToggle();}
+ else {spritesVisible=true;updateSpriteToggle();}
+ renderSpriteLayer();
+ $("dialogue").textContent=s.lines[0];
+ if(sceneIndex===0){
+   scene1AutoEntranceTimer=setTimeout(()=>{
+     if(sceneIndex===0&&!scene1Entered)beginScene1Entrance();
+   },1400);
+ }$("challenge").style.display="none";$("content").style.display="grid";$("nextBtn").textContent=s.lines.length>1?"Continuar ▶":(s.challenge?"Iniciar desafio ⚔":"Próxima cena ▶");
+ $("backBtn").style.display=sceneIndex>0?"inline-block":"none";
+ if(s.challenge){$("nextBtn").onclick=()=>startChallenge(s.challenge);}
+ else {$("nextBtn").onclick=nextLine;}
+ updateInventory();
+}
+function nextLine(){
+ const s=scenes[sceneIndex];lineIndex++;
+ if(lineIndex<s.lines.length){
+   $("dialogue").textContent=s.lines[lineIndex];
+   if(sceneIndex===0&&lineIndex===1)beginScene1Entrance();
+   else if(sceneIndex===0&&lineIndex>=2)setScene1Expressions("determined");
+   else renderSpriteLayer();
+   $("nextBtn").textContent=lineIndex===s.lines.length-1?"Próxima cena ▶":"Continuar ▶";
+ }else{advanceScene();}
+}
+function advanceScene(){if(sceneIndex===7){$("final-card").style.display="flex";return;}sceneIndex++;showScene();}
+function startChallenge(type){
+ $("content").style.display="none";const c=$("challenge");c.style.display="block";
+ if(type==="mind"){
+  c.innerHTML=`<h2>🧭 O que sustenta um lar?</h2><p>Escolham a resposta de Matheus.</p><div class="choices">${["RIQUEZA","SORTE","PARCERIA","APARÊNCIA"].map(x=>`<button class="choice" data-answer="${x}">${x}</button>`).join("")}</div><div id="feedback"></div>`;
+  c.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.answer==="PARCERIA"){sealState[0]=true;updateInventory();$("feedback").textContent="Correto! Matheus entrega o Selo da Parceria. 🤝";setTimeout(finishChallenge,1200);}else $("feedback").textContent="Matheus: “Pensem no que faz duas pessoas caminharem juntas. Tentem novamente!”";});
+ }
+ if(type==="heart"){
+  c.innerHTML=`<h2>💗 Qual ingrediente transforma casa em lar?</h2><p>Gabs prepara CAFÉ. Ana prepara BOLO. O que completa a receita?</p><div class="choices">${["CONFIANÇA","RESPEITO","ACOLHIMENTO","ROTINA"].map(x=>`<button class="choice" data-answer="${x}">${x}</button>`).join("")}</div><div id="feedback"></div>`;
+  c.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.answer==="ACOLHIMENTO"){sealState[2]=true;updateInventory();$("feedback").textContent="Isso! Fernanda entrega o Selo do Acolhimento. 💗";setTimeout(finishChallenge,1200);}else $("feedback").textContent="Fernanda: “Pensem no carinho de fazer alguém se sentir em casa.”";});
+ }
+ if(type==="memory"){
+  memoryInput=[];memoryLocked=true;
+  c.innerHTML=`<h2>🕯️ Memorize as quatro chamas</h2><p id="memoryHint">Observe a sequência: AZUL → DOURADO → VERDE → AZUL</p><div class="sequence" id="displaySeq">${["blue","gold","green","blue"].map(x=>`<div class="orb ${x}"></div>`).join("")}</div><p>Agora repitam a sequência tocando nas cores:</p><div class="memory-grid">${["blue","gold","green"].map(x=>`<button class="${x}" data-color="${x}" aria-label="${x}"></button>`).join("")}</div><div id="feedback"></div>`;
+  const seq=["blue","gold","green","blue"];
+  setTimeout(()=>{if(!$("challenge").isConnected)return;$("displaySeq").innerHTML="";$("memoryHint").textContent="As chamas se apagaram. Repitam na ordem correta!";memoryLocked=false;},2600);
+  c.querySelectorAll(".memory-grid button").forEach(b=>b.onclick=()=>{if(memoryLocked)return;memoryInput.push(b.dataset.color);let n=memoryInput.length;if(memoryInput[n-1]!==seq[n-1]){memoryInput=[];$("feedback").textContent="A sequência se perdeu! Tentem novamente.";return;}if(n===4){sealState[1]=true;updateInventory();$("feedback").textContent="Perfeito! Mateus entrega o Selo da Sintonia. 🔥";memoryLocked=true;setTimeout(finishChallenge,1200);}});
+ }
+}
+function finishChallenge(){const c=$("challenge");c.style.display="none";$("content").style.display="grid";$("dialogue").textContent="Selo conquistado! A jornada continua."; $("nextBtn").textContent="Continuar ▶";$("nextBtn").onclick=advanceScene;}
+
+$("spriteToggle").onclick=()=>{
+  spritesVisible=!spritesVisible;updateSpriteToggle();
+  if(!spritesVisible){stopScene1Walk();}
+  else if(sceneIndex===0&&!scene1Entered){beginScene1Entrance();}
+  if(sceneIndex!==0)renderGenericSpriteLayer(true);else renderSpriteLayer();
+};
+
+$("startBtn").onclick=()=>{$("start").style.display="none";sceneIndex=0;showScene();};
+$("backBtn").onclick=()=>{if(sceneIndex>0){sceneIndex--;showScene();}};
+</script>
+</body></html>

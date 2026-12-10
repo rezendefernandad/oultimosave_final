@@ -1,0 +1,61 @@
+{
+  "project": "O Último Save — A Maldição do Aluguel",
+  "orientation": "landscape",
+  "scenes": {
+    "scene1": [
+      "ana",
+      "gabs"
+    ],
+    "scene2": [
+      "ana",
+      "gabs"
+    ],
+    "scene3": [
+      "matheus",
+      "mateus",
+      "fernanda"
+    ],
+    "scene4": [
+      "ana",
+      "gabs",
+      "matheus"
+    ],
+    "scene5": [
+      "ana",
+      "gabs",
+      "mateus"
+    ],
+    "scene6": [
+      "ana",
+      "gabs",
+      "fernanda"
+    ],
+    "scene7": [
+      "ana",
+      "gabs",
+      "matheus",
+      "mateus",
+      "fernanda"
+    ],
+    "scene8": [
+      "ana",
+      "gabs",
+      "matheus",
+      "mateus",
+      "fernanda"
+    ]
+  },
+  "sprite_asset_convention": {
+    "front": "{person}_front.png",
+    "walk": "{person}_walk_01.png ... {person}_walk_08.png",
+    "expressions": "{person}_expression_*.png",
+    "directions": [
+      "front",
+      "right",
+      "back",
+      "left"
+    ],
+    "reference_card": "{person}_reference_card.png"
+  },
+  "integration_note": "All original scene backgrounds remain unchanged. Sprite layers are independent and can be previewed via the in-game control."
+}

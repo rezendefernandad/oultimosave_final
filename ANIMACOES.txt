@@ -1,0 +1,23 @@
+O ÚLTIMO SAVE — ANIMAÇÕES PARA VERIFICAÇÃO
+
+Esta versão mantém os oito cenários originais e os arquivos oficiais dos cinco personagens.
+
+ANIMAÇÕES IMPLEMENTADAS
+- Cena 1: mantém a entrada especial de Ana e Gabs com os oito quadros de caminhada e mudança de expressão.
+- Cena 2: Ana e Gabs entram com sequência de caminhada; depois ficam em animação sutil de espera.
+- Cena 3: Matheus, Mateus e Fernanda entram individualmente conforme os diálogos; no último trecho, os três aparecem juntos.
+- Cena 4: Ana, Gabs e Matheus entram com caminhada; depois ficam em movimento sutil de espera.
+- Cena 5: Ana, Gabs e Mateus entram com caminhada; depois ficam em movimento sutil de espera.
+- Cena 6: Ana, Gabs e Fernanda entram com caminhada; depois ficam em movimento sutil de espera.
+- Cena 7: os cinco personagens entram em sequência escalonada e permanecem com movimento sutil de espera.
+- Cena 8: os cinco personagens entram em sequência escalonada e permanecem com movimento sutil de espera.
+
+COMO TESTAR
+1. Extraia todo o conteúdo do ZIP.
+2. Mantenha index.html e a pasta assets no mesmo nível.
+3. Abra index.html no Google Chrome.
+4. Teste em orientação horizontal, avançando pelas oito cenas.
+5. Na Cena 3, avance os diálogos para conferir a entrada individual dos guardiões.
+
+OBSERVAÇÃO
+As animações utilizam os quadros de caminhada existentes dos personagens. Não foram alteradas as artes originais dos cenários nem as identidades visuais aprovadas. A execução foi validada por sintaxe JavaScript e conferência dos arquivos referenciados; a verificação final de fluidez deve ser feita no aparelho/navegador de teste.
